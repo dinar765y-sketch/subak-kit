@@ -1,0 +1,187 @@
+# Render Subak KIT ("Subak Bali: Kenapa Petani Hulu Rela Kehilangan Airnya Sendiri?",
+# 03_subak_air_direlakan, 54.58 s estimasi, 1638 frames, 1080x1920 @30fps, timeline estimasi;
+# suara final TTS C dipasang lokal dari paket/vo_final.mp3)
+# Test = frame 854-872, melintasi batas shot rev2->ledak di f863 (SHOT_START ledak).
+# Full = 12 job paralel (total 1638 frame). Output frame JPEG per chunk; stitch + mux lokal.
+# Cara pakai: Actions > "Render Subak KIT chunks" > mode test, lalu full.
+# Frame 858 harus akhir rev2 (petani hulu ragu); frame 868 awal ledak (dua petani rebutan air).
+# DOF OFF: LOOK_DOF cInfScale XV('dof',0) + SHARP=true — jangan hidupkan (perintah Bos, tanpa blur).
+# TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
+
+name: Render Subak KIT chunks
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = frame 854-872 melintasi batas shot ledak f863 (validasi pipeline); full = 12 rentang paralel, 1638 frame; stills = rentang frame apa pun (input frames)"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - full
+          - stills
+      frames:
+        description: "mode stills: rentang frame yang di-render, mis. 385-385 (1 frame)"
+        required: false
+        default: "0-69"
+        type: string
+      scale:
+        description: "Skala ukuran output: 1 = 1080x1920; 1.3333 = 1440x2560 (2K)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "1.3333"
+      chunk_set:
+        description: "Gelombang chunk mode full: all = 12 chunk"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - "all"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- Mode test: frame 854-872 melintasi batas shot rev2->ledak f863 ----
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames 854-872
+        env:
+          VIDEO: 03_subak_air_direlakan
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-test "854-872" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: subak-test
+          path: out/kit/frames-test
+          retention-days: 5
+
+  # ---- Mode stills: rentang frame apa pun (input `frames`) ----
+  stills:
+    if: inputs.mode == 'stills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ inputs.frames }}
+        env:
+          VIDEO: 03_subak_air_direlakan
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-stills "${{ inputs.frames }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: subak-stills
+          path: out/kit/frames-stills
+          retention-days: 5
+
+  # ---- Mode full: 12 job paralel, 1638 frame (0..1637) ----
+  render:
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c01"
+            range: "0-136"
+          - chunk: "c02"
+            range: "137-273"
+          - chunk: "c03"
+            range: "274-410"
+          - chunk: "c04"
+            range: "411-547"
+          - chunk: "c05"
+            range: "548-684"
+          - chunk: "c06"
+            range: "685-821"
+          - chunk: "c07"
+            range: "822-958"
+          - chunk: "c08"
+            range: "959-1095"
+          - chunk: "c09"
+            range: "1096-1232"
+          - chunk: "c10"
+            range: "1233-1369"
+          - chunk: "c11"
+            range: "1370-1506"
+          - chunk: "c12"
+            range: "1507-1637"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ matrix.chunk }} (${{ matrix.range }})
+        env:
+          VIDEO: 03_subak_air_direlakan
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          node scripts/render-frames-kit.mjs out/kit/frames-${{ matrix.chunk }} "${{ matrix.range }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: subak-${{ matrix.chunk }}
+          path: out/kit/frames-${{ matrix.chunk }}
+          retention-days: 5

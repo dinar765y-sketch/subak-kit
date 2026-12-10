@@ -1,0 +1,37 @@
+name: Unpack upload
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip and inspect
+        run: |
+          ls -la
+          unzip -l subak-kit.zip | head -200
+          unzip -o subak-kit.zip
+          rm subak-kit.zip
+          echo "--- tree ---"
+          find . -path ./.git -prune -o -type f -print | sort | head -300
+          echo "--- DOF look.ts cInfScale ---"
+          grep -rn "cInfScale" --include="look.ts" . || echo "cInfScale NOT FOUND in look.ts"
+          grep -rn "cInfScale" . --exclude-dir=.git | head -50 || true
+      - name: Show workflow files and copy them as txt
+        run: |
+          mkdir -p workflows-copy
+          for f in $(find . -path ./.git -prune -o -type f \( -name '*.yml' -o -name '*.yaml' \) -print | grep -i workflow); do echo "--- BEGIN $f ---"; cat "$f"; echo "--- END $f ---"; cp "$f" "workflows-copy/$(basename $f).txt"; done
+          ls -la workflows-copy
+      - name: Commit unpacked tree
+        run: |
+          git config user.name "kit-upload"
+          git config user.email "upload@local"
+          git add -A
+          git add -f workflows-copy || true
+          git reset -q -- .github/workflows/ || true
+          git status --short | head -200
+          git commit -m "Unpack subak-kit" || echo "nothing to commit"
+          git push

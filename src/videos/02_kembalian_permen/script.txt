@@ -1,0 +1,26 @@
+[hook1] Kasirnya bilang nggak ada uang receh,
+[hook2] tapi di mejanya ada setoples permen.
+[belanja] Pak Budi belanja sembilan ribu delapan ratus.
+[bayar] Bayar sepuluh ribu.
+[layar] Kembaliannya dua ratus rupiah.
+[tawar] Kasir: "Permen aja ya, Pak?"
+[permen] Dua butir permen. Bukan koin.
+[antre] Antrean di belakang mulai gelisah.
+[mikir] Pak Budi mikir, ya sudahlah, cuma dua ratus.
+[laci1] Di dalam laci kasir, kolom koin dua ratus kosong.
+[laci2] Sementara toples permennya penuh.
+[nah] Nah, di sini masalahnya.
+[uu1] Undang-Undang Mata Uang bilang, rupiah wajib dipakai di setiap transaksi pembayaran.
+[uu2] Kembalian itu bagian dari pembayaran.
+[uu3] Permen bukan rupiah.
+[denda1] Penjual yang melanggar bisa kena kurungan sampai satu tahun, atau denda sampai dua ratus juta.
+[denda2] Dua ratus rupiah kembalian, dua ratus juta dendanya.
+[kenapa] Terus kenapa masih sering terjadi?
+[sama] Karena kebanyakan dari kita berpikir sama. Cuma dua ratus.
+[seribu] Bayangkan satu toko, seribu pembeli: seribu kali "cuma dua ratus".
+[besok] Besoknya Pak Budi bayar lagi.
+[tawar2] Kasir: "Permen aja ya, Pak?"
+[uangnya] Pak Budi: "Uangnya aja, Mbak."
+[laci3] Kasir kikuk membuka laci. Ternyata ada.
+[lapor] Kalau tetap menolak, kamu bisa melaporkannya.
+[akhir] Permen boleh jadi bonus. Kembalian, tetap uang.

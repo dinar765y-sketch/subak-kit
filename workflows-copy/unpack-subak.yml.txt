@@ -1,0 +1,42 @@
+# Bootstrap: unpack subak-kit.zip (uploaded via the GitHub web UI) into the
+# repo root and commit everything EXCEPT workflow files (GitHub refuses
+# Actions pushes that create/update workflow files — those are added by hand
+# via the web UI). Run once via Actions > "Unpack upload".
+#
+# PENTING (pelajaran dari barber v4): `git reset` untuk file workflow HARUS
+# dijalankan SETELAH `git add -A` (sebelum commit). Reset SEBELUM add tidak
+# berpengaruh — file workflow ikut ter-commit dan GitHub menolak push-nya.
+name: Unpack upload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the uploaded zip into the repo
+        run: |
+          ls -la subak-kit.zip
+          unzip -o subak-kit.zip
+          rm subak-kit.zip
+          echo "--- repo root after unpack ---"
+          ls -la
+          echo "--- 03_subak_air_direlakan present? ---"
+          test -f src/videos/03_subak_air_direlakan/timeline.ts && echo "03_subak_air_direlakan OK" || (echo "03_subak_air_direlakan MISSING"; exit 1)
+          test -f scripts/render-frames-kit.mjs && echo "render script OK" || (echo "render script MISSING"; exit 1)
+      - name: Commit the unpacked tree (never workflow files)
+        run: |
+          git config user.name "subak-kit-upload"
+          git config user.email "upload@local"
+          git add -A
+          git reset -q -- .github/workflows/ 2>/dev/null || true
+          git checkout -- .github/workflows/ 2>/dev/null || true
+          git status --short | head -100
+          git commit -m "Subak KIT v1 (03_subak_air_direlakan)" || echo "nothing to commit"
+          git push

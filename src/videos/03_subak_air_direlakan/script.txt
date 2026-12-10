@@ -1,0 +1,20 @@
+[hulu1] Di Bali, petani di hulu sengaja membiarkan air mengalir ke sawah di hilir.
+[hulu2] Padahal air mereka sendiri sering kurang.
+[bukan] Bukan karena baik hati.
+[hama] Karena kalau tidak, hama akan datang.
+[subak] Sistem ini namanya subak, dan sudah berjalan lebih dari seribu tahun.
+[pura1] Di tengahnya ada pura air.
+[pura2] Pemangku pura menentukan kapan sawah boleh ditanami, dan kapan harus dikosongkan bersama-sama.
+[kosong] Dikosongkan serentak, hama kehilangan makanan.
+[rev1] Lalu datang Revolusi Hijau, tahun seribu sembilan ratus tujuh puluhan.
+[rev2] Petani diminta menanam padi unggul terus-menerus, tanpa menunggu jadwal pura.
+[ledak] Kata antropolog Stephen Lansing, hasilnya ledakan hama dan rebutan air.
+[sim1] Bersama James Kremer, ia membuat simulasi komputer.
+[sim2] Skenario "ikut jadwal pura" memberi panen terbaik.
+[balik] Temuan itu ikut mendorong kembalinya cara lama.
+[unesco] Dan pada dua ribu dua belas, UNESCO menetapkan subak sebagai warisan dunia.
+[ragu] Tapi sebagian peneliti lain ragu.
+[sebab] Menurut mereka, hamanya bisa punya sebab lain.
+[apa] Jadi pelajarannya apa?
+[terbaik] Panen terbaik kadang bukan dari menanam sebanyak mungkin.
+[akhir] Kadang yang menyelamatkan sawahmu adalah air yang kamu relakan.
